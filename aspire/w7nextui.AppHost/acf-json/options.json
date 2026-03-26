@@ -1,0 +1,113 @@
+{
+  "key": "group_w7nextui_global_options",
+  "title": "Global Options",
+  "fields": [
+    {
+      "key": "field_header_logo",
+      "label": "Logo",
+      "name": "logo",
+      "type": "image"
+    },
+    {
+      "key": "field_header_company_name",
+      "label": "Company Name",
+      "name": "company_name",
+      "type": "text"
+    },
+    {
+      "key": "field_header_menu_items",
+      "label": "Menu Items",
+      "name": "menu_items",
+      "type": "repeater",
+      "layout": "table",
+      "sub_fields": [
+        {
+          "key": "field_menu_label",
+          "label": "Label",
+          "name": "label",
+          "type": "text"
+        },
+        {
+          "key": "field_menu_link",
+          "label": "Link",
+          "name": "link",
+          "type": "link"
+        }
+      ]
+    },
+    {
+      "key": "field_contact_address",
+      "label": "Address",
+      "name": "address",
+      "type": "text"
+    },
+    {
+      "key": "field_contact_phone",
+      "label": "Phone",
+      "name": "phone",
+      "type": "text"
+    },
+    {
+      "key": "field_contact_email",
+      "label": "Email",
+      "name": "email",
+      "type": "email"
+    },
+    {
+      "key": "field_contact_maps_link",
+      "label": "Google Maps Link",
+      "name": "google_maps_link",
+      "type": "url"
+    },
+    {
+      "key": "field_social_links",
+      "label": "Social Links",
+      "name": "social_links",
+      "type": "repeater",
+      "layout": "table",
+      "sub_fields": [
+        {
+          "key": "field_social_platform",
+          "label": "Platform",
+          "name": "platform",
+          "type": "text"
+        },
+        {
+          "key": "field_social_url",
+          "label": "URL",
+          "name": "url",
+          "type": "url"
+        }
+      ]
+    },
+    {
+      "key": "field_footer_text",
+      "label": "Footer Text",
+      "name": "footer_text",
+      "type": "text"
+    },
+    {
+      "key": "field_privacy_link",
+      "label": "Privacy Policy Link",
+      "name": "privacy_policy_link",
+      "type": "link"
+    },
+    {
+      "key": "field_cookies_link",
+      "label": "Cookies Link",
+      "name": "cookies_link",
+      "type": "link"
+    }
+  ],
+  "location": [
+    [{ "param": "options_page", "operator": "==", "value": "w7nextui-options" }]
+  ],
+  "menu_order": 0,
+  "position": "normal",
+  "style": "default",
+  "label_placement": "top",
+  "instruction_placement": "label",
+  "hide_on_screen": [],
+  "active": true,
+  "description": "Global site settings for header, contact, social, and footer."
+}

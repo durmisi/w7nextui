@@ -15,11 +15,13 @@
 	</ItemGroup>
 
 	<ItemGroup>
-	  <None Update="scripts\wordpress-config.json">
+	  <None Update="scripts\**\*">
 	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+	    <CopyToPublishDirectory>Always</CopyToPublishDirectory>
 	  </None>
-	  <None Update="scripts\wordpress-init.sh">
+	  <None Update="acf-json\**\*">
 	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+	    <CopyToPublishDirectory>Always</CopyToPublishDirectory>
 	  </None>
 	</ItemGroup>
 

@@ -1,0 +1,146 @@
+{
+  "key": "group_w7nextui_project_details",
+  "title": "Project Details",
+  "fields": [
+    {
+      "key": "field_project_short_description",
+      "label": "Short Description",
+      "name": "short_description",
+      "type": "text"
+    },
+    {
+      "key": "field_project_hero_image",
+      "label": "Hero Image",
+      "name": "hero_image",
+      "type": "image"
+    },
+    {
+      "key": "field_project_sections",
+      "label": "Sections",
+      "name": "sections",
+      "type": "flexible_content",
+      "layouts": [
+        {
+          "key": "layout_project_hero",
+          "name": "hero",
+          "label": "Hero",
+          "display": "row",
+          "sub_fields": [
+            {
+              "key": "field_project_hero_section_title",
+              "label": "Title",
+              "name": "title",
+              "type": "text"
+            },
+            {
+              "key": "field_project_hero_section_subtitle",
+              "label": "Subtitle",
+              "name": "subtitle",
+              "type": "text"
+            },
+            {
+              "key": "field_project_hero_section_image",
+              "label": "Image",
+              "name": "image",
+              "type": "image"
+            }
+          ]
+        },
+        {
+          "key": "layout_project_content",
+          "name": "content",
+          "label": "Content",
+          "display": "row",
+          "sub_fields": [
+            {
+              "key": "field_project_content_text",
+              "label": "Text",
+              "name": "text",
+              "type": "wysiwyg"
+            }
+          ]
+        },
+        {
+          "key": "layout_project_features",
+          "name": "features",
+          "label": "Features",
+          "display": "row",
+          "sub_fields": [
+            {
+              "key": "field_project_features_repeater",
+              "label": "Features",
+              "name": "features",
+              "type": "repeater",
+              "layout": "table",
+              "sub_fields": [
+                {
+                  "key": "field_project_feature_title",
+                  "label": "Title",
+                  "name": "title",
+                  "type": "text"
+                },
+                {
+                  "key": "field_project_feature_description",
+                  "label": "Description",
+                  "name": "description",
+                  "type": "textarea"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "layout_project_gallery",
+          "name": "gallery",
+          "label": "Gallery",
+          "display": "row",
+          "sub_fields": [
+            {
+              "key": "field_project_gallery_images",
+              "label": "Images",
+              "name": "images",
+              "type": "gallery"
+            }
+          ]
+        },
+        {
+          "key": "layout_project_cta",
+          "name": "cta",
+          "label": "CTA",
+          "display": "row",
+          "sub_fields": [
+            {
+              "key": "field_project_cta_text",
+              "label": "Text",
+              "name": "text",
+              "type": "text"
+            },
+            {
+              "key": "field_project_cta_button_text",
+              "label": "Button Text",
+              "name": "button_text",
+              "type": "text"
+            },
+            {
+              "key": "field_project_cta_button_link",
+              "label": "Button Link",
+              "name": "button_link",
+              "type": "link"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "location": [
+    [{ "param": "post_type", "operator": "==", "value": "project" }]
+  ],
+  "menu_order": 0,
+  "position": "normal",
+  "style": "default",
+  "label_placement": "top",
+  "instruction_placement": "label",
+  "hide_on_screen": [],
+  "active": true,
+  "description": "Project data section with AI-based flexible blocks, sections and hero."
+}

@@ -59,6 +59,67 @@ for plugin in $PLUGINS; do
   fi
 done
 
+# Determine ACF JSON source path (explicit > argument)
+ACF_JSON_SOURCE="${ACF_JSON_PATH:-$1}"
+
+if [ -z "$ACF_JSON_SOURCE" ]; then
+  echo "[w7nextui-init] WARNING: ACF_JSON_PATH not provided"
+  echo "[w7nextui-init] Skipping ACF JSON loading"
+  ACF_JSON_SOURCE=""
+elif [ ! -d "$ACF_JSON_SOURCE" ]; then
+  echo "[w7nextui-init] WARNING: ACF JSON path does not exist: $ACF_JSON_SOURCE"
+  ACF_JSON_SOURCE=""
+else
+  echo "[w7nextui-init] Using ACF JSON source path: $ACF_JSON_SOURCE"
+fi
+
+# Optional: determine destination only if you still want copy-based sync
+if [ -n "$ACF_JSON_SOURCE" ]; then
+  ACTIVE_THEME=$(wp theme list --status=active --field=name --path=$WP_PATH --allow-root 2>/dev/null | head -n 1 || true)
+
+  if [ -n "$ACTIVE_THEME" ] && [ -d "$WP_PATH/wp-content/themes/$ACTIVE_THEME" ]; then
+    ACF_JSON_DEST="$WP_PATH/wp-content/themes/$ACTIVE_THEME/acf-json"
+  else
+    ACF_JSON_DEST="$WP_PATH/wp-content/uploads/acf-json"
+  fi
+
+  mkdir -p "$ACF_JSON_DEST"
+  echo "[w7nextui-init] ACF JSON destination path: $ACF_JSON_DEST"
+fi
+
+if [ -z "$FOUND_ACF_JSON_PATH" ]; then
+  echo "[w7nextui-init] trying find-based fallback for acf-json folder"
+  FOUND_FILE=$(find / -path '*/acf-json/*.json' -type f 2>/dev/null | head -n 1)
+  if [ -n "$FOUND_FILE" ]; then
+    FOUND_ACF_JSON_PATH=$(dirname "$FOUND_FILE")
+  fi
+fi
+
+if [ -z "$FOUND_ACF_JSON_PATH" ]; then
+  echo "[w7nextui-init] WARNING: ACF JSON source folder not found. Tried: $CANDIDATE_PATHS"
+  echo "[w7nextui-init] no ACF JSON files loaded, please mount/copy your acf-json folder to the container and re-run."
+  FOUND_ACF_JSON_PATH=""
+else
+  echo "[w7nextui-init] ACF JSON source path found: $FOUND_ACF_JSON_PATH"
+  echo "[w7nextui-init] copying ACF JSON files into ACF destination folder"
+  ls -l "$FOUND_ACF_JSON_PATH" || true
+  cp -v "$FOUND_ACF_JSON_PATH"/*.json "$ACF_JSON_DEST/" 2>/dev/null || true
+  echo "[w7nextui-init] copied files into $ACF_JSON_DEST"
+  ls -l "$ACF_JSON_DEST" || true
+fi
+
+# Optional ACF CLI command to sync field groups (if the plugin CLI command exists)
+if command -v wp >/dev/null 2>&1 && wp help acf --path=$WP_PATH --allow-root >/dev/null 2>&1; then
+  echo "[w7nextui-init] Running wp acf sync to apply JSON field groups"
+  wp acf sync --path=$WP_PATH --allow-root || true
+fi
+
+# Debug: list WP ACF field groups in DB
+if command -v wp >/dev/null 2>&1; then
+  echo "[w7nextui-init] ACF field groups in DB (post_type=acf-field-group):"
+  wp post list --path=$WP_PATH --post_type=acf-field-group --fields=ID,post_name,post_title --allow-root --format=table || true
+fi
+
 # Optional custom plugins from env var (space separated)
 if [ -n "$WORDPRESS_PLUGINS" ]; then
   for plugin in $WORDPRESS_PLUGINS; do
