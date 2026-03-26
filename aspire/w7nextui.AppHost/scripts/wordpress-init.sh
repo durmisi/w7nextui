@@ -60,7 +60,25 @@ for plugin in $PLUGINS; do
     echo "Activating plugin: $plugin"
     wp plugin activate $plugin --path=$WP_PATH --allow-root || true
   fi
+
 done
+
+disable_schema_line="add_filter('acf/settings/enable_schema', '__return_true');"
+FUNCTIONS_FILE="$WP_PATH/wp-content/themes/$(wp theme list --status=active --field=name --path=$WP_PATH --allow-root 2>/dev/null | head -n 1)/functions.php"
+if [ -f "$FUNCTIONS_FILE" ]; then
+  if ! grep -q "acf/settings/enable_schema" "$FUNCTIONS_FILE" 2>/dev/null; then
+    echo "Enabling ACF schema in $FUNCTIONS_FILE"
+    echo "\n// ACF Schema.org JSON-LD auto-enable" >> "$FUNCTIONS_FILE"
+    echo "$disable_schema_line" >> "$FUNCTIONS_FILE"
+  else
+    echo "ACF schema already enabled in $FUNCTIONS_FILE"
+  fi
+fi
+
+# Also set enable_schema at runtime for this init execution (if ACF is loaded) via WP CLI
+if command -v wp >/dev/null 2>&1; then
+  wp eval --path=$WP_PATH --allow-root "if (function_exists('add_filter')) { add_filter('acf/settings/enable_schema', '__return_true'); echo 'ACF schema filter added runtime'; }" || true
+fi
 
 # Determine ACF JSON source path (explicit > argument)
 ACF_JSON_SOURCE="${ACF_JSON_PATH:-$1}"
@@ -143,6 +161,26 @@ fi
 if command -v wp >/dev/null 2>&1; then
   echo "[w7nextui-init] ACF field groups in DB (post_type=acf-field-group):"
   wp post list --path=$WP_PATH --post_type=acf-field-group --fields=ID,post_name,post_title --allow-root --format=table || true
+
+  # Ensure all ACF fields are exposed in REST API
+  echo "[w7nextui-init] Enabling ACF show_in_rest for all field groups and fields"
+  wp eval --path=$WP_PATH --allow-root '
+    add_filter("acf/rest_api/field_settings/show_in_rest", "__return_true");
+    $groups = acf_get_local_field_groups();
+    if (is_array($groups)) {
+      foreach ($groups as $group) {
+        if (isset($group["key"])) {
+          $fields = acf_get_fields($group["key"]);
+          if (is_array($fields)) {
+            foreach ($fields as &$field) {
+              $field["show_in_rest"] = 1;
+            }
+          }
+        }
+      }
+    }
+    echo "ACF REST show_in_rest set via filter.";
+  ' || true
 fi
 
 # Optional custom plugins from env var (space separated)
