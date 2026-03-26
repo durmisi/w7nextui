@@ -1,3 +1,6 @@
+#!/usr/bin/env bash
+# Keep compatibility with /bin/sh if script is invoked via sh -c.
+# Use only options that are widely supported in POSIX sh (no pipefail, no -u in some minimal shs).
 set -e
 WP_PATH=/var/www/html
 READY_MARKER="$WP_PATH/.aspire-wordpress-ready"
@@ -160,3 +163,5 @@ touch "$READY_MARKER"
 
 # Keep the container running while the entrypoint child process continues.
 wait $APACHE_PID
+
+
