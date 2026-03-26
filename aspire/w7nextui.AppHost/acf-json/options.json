@@ -1,17 +1,27 @@
 {
   "key": "group_w7nextui_global_options",
   "title": "Global Options",
+  "acf_schema": {
+    "enabled": true,
+    "schema_type": "Organization"
+  },
   "fields": [
     {
       "key": "field_header_logo",
       "label": "Logo",
       "name": "logo",
-      "type": "image"
+      "schema_property": "logo",
+      "type": "image",
+      "required": 1,
+      "return_format": "array",
+      "preview_size": "medium",
+      "instructions": "Primary logo for site header"
     },
     {
       "key": "field_header_company_name",
       "label": "Company Name",
       "name": "company_name",
+      "schema_property": "name",
       "type": "text"
     },
     {
@@ -39,24 +49,30 @@
       "key": "field_contact_address",
       "label": "Address",
       "name": "address",
+      "schema_property": "address",
       "type": "text"
     },
     {
       "key": "field_contact_phone",
       "label": "Phone",
       "name": "phone",
+      "schema_property": "telephone",
       "type": "text"
     },
     {
       "key": "field_contact_email",
       "label": "Email",
       "name": "email",
-      "type": "email"
+      "schema_property": "email",
+      "type": "email",
+      "required": 1,
+      "instructions": "Company contact email shown in footer"
     },
     {
       "key": "field_contact_maps_link",
       "label": "Google Maps Link",
       "name": "google_maps_link",
+      "schema_property": "sameAs",
       "type": "url"
     },
     {
@@ -84,18 +100,21 @@
       "key": "field_footer_text",
       "label": "Footer Text",
       "name": "footer_text",
+      "schema_property": "slogan",
       "type": "text"
     },
     {
       "key": "field_privacy_link",
       "label": "Privacy Policy Link",
       "name": "privacy_policy_link",
+      "schema_property": "mainEntityOfPage",
       "type": "link"
     },
     {
       "key": "field_cookies_link",
       "label": "Cookies Link",
       "name": "cookies_link",
+      "schema_property": "url",
       "type": "link"
     }
   ],

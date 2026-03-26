@@ -1,18 +1,28 @@
 {
   "key": "group_w7nextui_project_details",
   "title": "Project Details",
+  "acf_schema": {
+    "enabled": true,
+    "schema_type": "CreativeWork"
+  },
   "fields": [
     {
       "key": "field_project_short_description",
       "label": "Short Description",
       "name": "short_description",
+      "schema_property": "description",
       "type": "text"
     },
     {
       "key": "field_project_hero_image",
       "label": "Hero Image",
       "name": "hero_image",
-      "type": "image"
+      "schema_property": "image",
+      "type": "image",
+      "required": 1,
+      "return_format": "array",
+      "preview_size": "medium",
+      "instructions": "Hero image displayed in project page top section"
     },
     {
       "key": "field_project_sections",
@@ -30,18 +40,23 @@
               "key": "field_project_hero_section_title",
               "label": "Title",
               "name": "title",
-              "type": "text"
+              "schema_property": "headline",
+              "type": "text",
+              "required": 1,
+              "instructions": "Project hero section headline"
             },
             {
               "key": "field_project_hero_section_subtitle",
               "label": "Subtitle",
               "name": "subtitle",
+              "schema_property": "alternativeHeadline",
               "type": "text"
             },
             {
               "key": "field_project_hero_section_image",
               "label": "Image",
               "name": "image",
+              "schema_property": "image",
               "type": "image"
             }
           ]
@@ -56,6 +71,7 @@
               "key": "field_project_content_text",
               "label": "Text",
               "name": "text",
+              "schema_property": "articleBody",
               "type": "wysiwyg"
             }
           ]
@@ -77,12 +93,14 @@
                   "key": "field_project_feature_title",
                   "label": "Title",
                   "name": "title",
+                  "schema_property": "headline",
                   "type": "text"
                 },
                 {
                   "key": "field_project_feature_description",
                   "label": "Description",
                   "name": "description",
+                  "schema_property": "description",
                   "type": "textarea"
                 }
               ]
@@ -99,6 +117,7 @@
               "key": "field_project_gallery_images",
               "label": "Images",
               "name": "images",
+              "schema_property": "image",
               "type": "gallery"
             }
           ]
@@ -113,18 +132,21 @@
               "key": "field_project_cta_text",
               "label": "Text",
               "name": "text",
+              "schema_property": "potentialAction",
               "type": "text"
             },
             {
               "key": "field_project_cta_button_text",
               "label": "Button Text",
               "name": "button_text",
+              "schema_property": "potentialAction",
               "type": "text"
             },
             {
               "key": "field_project_cta_button_link",
               "label": "Button Link",
               "name": "button_link",
+              "schema_property": "url",
               "type": "link"
             }
           ]
