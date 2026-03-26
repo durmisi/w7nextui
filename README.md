@@ -6,9 +6,9 @@ This repository contains a Next.js frontend (`ui/`) and local infrastructure orc
 
 ### Local stack services
 
-- WordPress (HTTP 8080)
+- WordPress (HTTP 8081)
 - MySQL (TCP 3306)
-- phpMyAdmin (HTTP 8081)
+- phpMyAdmin (HTTP 8082)
 - Next.js (HTTP 3000)
 
 ---
@@ -38,8 +38,8 @@ dotnet restore
 dotnet run
 ```
 
-4. Visit WordPress admin/application at `http://localhost:8080`.
-5. Visit phpMyAdmin at `http://localhost:8081`.
+4. Visit WordPress admin/application at `http://localhost:8081`.
+5. Visit phpMyAdmin at `http://localhost:8082`.
 
 ---
 
@@ -68,7 +68,7 @@ npm run dev
 `ui/.env.development` contains:
 
 ```env
-NEXT_PUBLIC_WP_API=http://localhost:8080/graphql
+NEXT_PUBLIC_WP_API=http://localhost:8081/graphql
 ```
 
 ---

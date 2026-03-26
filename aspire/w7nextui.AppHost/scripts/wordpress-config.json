@@ -1,0 +1,7 @@
+{
+  "wordpressAdminUser": "admin",
+  "wordpressAdminPassword": "localadminpass",
+  "wordpressAdminEmail": "admin@example.com",
+  "wordpressSiteTitle": "w7nextui",
+  "wordpressUrl": "http://localhost:8081"
+}

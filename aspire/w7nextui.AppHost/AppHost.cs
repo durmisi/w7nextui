@@ -1,7 +1,9 @@
+using System.IO;
 using System.Net.Sockets;
+using System.Text.Json;
 
-var wpPort = int.Parse(Environment.GetEnvironmentVariable("WORDPRESS_PORT") ?? "8080");
-var phpMyAdminPort = int.Parse(Environment.GetEnvironmentVariable("PHPMYADMIN_PORT") ?? "8081");
+var wpPort = int.Parse(Environment.GetEnvironmentVariable("WORDPRESS_PORT") ?? "8081");
+var phpMyAdminPort = int.Parse(Environment.GetEnvironmentVariable("PHPMYADMIN_PORT") ?? "8082");
 var mysqlPort = int.Parse(Environment.GetEnvironmentVariable("MYSQL_PORT") ?? "3306");
 
 var builder = DistributedApplication.CreateBuilder(args);
@@ -27,16 +29,52 @@ mysql.WithPhpMyAdmin(phpMyAdmin =>
     phpMyAdmin.WithEndpoint(targetPort: 80, port: phpMyAdminPort, scheme: "http", name: "phpmyadmin-http", env: "PHPMYADMIN_URL", isExternal: true, isProxied: false, protocol: ProtocolType.Tcp);
 }, "phpmyadmin");
 
-// WordPress container
+// WordPress auto-install configuration from an external file
+var configPath = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "scripts", "wordpress-config.json"));
+if (!File.Exists(configPath))
+{
+    throw new FileNotFoundException("WordPress configuration not found", configPath);
+}
+
+var wordpressConfig = JsonSerializer.Deserialize<WordpressConfig>(File.ReadAllText(configPath))
+    ?? throw new InvalidOperationException("Invalid WordPress config file");
+
+var wordpressAdminUser = Environment.GetEnvironmentVariable("WORDPRESS_ADMIN_USER") ?? wordpressConfig.WordpressAdminUser;
+var wordpressAdminPassword = Environment.GetEnvironmentVariable("WORDPRESS_ADMIN_PASSWORD") ?? wordpressConfig.WordpressAdminPassword;
+var wordpressAdminEmail = Environment.GetEnvironmentVariable("WORDPRESS_ADMIN_EMAIL") ?? wordpressConfig.WordpressAdminEmail;
+var wordpressSiteTitle = Environment.GetEnvironmentVariable("WORDPRESS_SITE_TITLE") ?? wordpressConfig.WordpressSiteTitle;
+var wordpressUrl = Environment.GetEnvironmentVariable("WORDPRESS_URL") ?? wordpressConfig.WordpressUrl ?? $"http://localhost:{wpPort}";
+
+// External script path; for local development, set this to the apphost scripts folder.
+var scriptPath = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "scripts", "wordpress-init.sh"));
+if (!File.Exists(scriptPath))
+{
+    throw new FileNotFoundException("WordPress startup script not found", scriptPath);
+}
+
+var wordpressInitScript = File.ReadAllText(scriptPath);
+
 var wordpress = builder.AddContainer("wordpress", "wordpress:beta-7.0-apache")
     .WithEnvironment("WORDPRESS_DB_NAME", "wordpress")
-    // Use the MySQL root credentials from the MySQL resource (default created by AddMySql).  
-    // If you prefer a non-root database user, configure it explicitly in MySQL and match here.
+    .WithEnvironment("WORDPRESS_ADMIN_USER", wordpressAdminUser)
+    .WithEnvironment("WORDPRESS_ADMIN_PASSWORD", wordpressAdminPassword)
+    .WithEnvironment("WORDPRESS_ADMIN_EMAIL", wordpressAdminEmail)
+    .WithEnvironment("WORDPRESS_SITE_TITLE", wordpressSiteTitle)
+    .WithEnvironment("WORDPRESS_URL", wordpressUrl)
+    .WithEnvironment("WORDPRESS_PLUGINS", "akismet jetpack advanced-custom-fields")
     .WithEnvironment("WORDPRESS_DB_USER", "root")
     .WithEnvironment("WORDPRESS_DB_PASSWORD", mysqlpass)
     .WithEnvironment("WORDPRESS_DB_HOST", "mysql:" + mysqlPort.ToString())
+    .WithEnvironment("WORDPRESS_ADMIN_USER", wordpressAdminUser)
+    .WithEnvironment("WORDPRESS_ADMIN_PASSWORD", wordpressAdminPassword)
+    .WithEnvironment("WORDPRESS_ADMIN_EMAIL", wordpressAdminEmail)
+    .WithEnvironment("WORDPRESS_SITE_TITLE", wordpressSiteTitle)
+    .WithEnvironment("WORDPRESS_URL", wordpressUrl)
+    .WithEnvironment("WORDPRESS_CONFIG_EXTRA", $"define('FS_METHOD', 'direct'); define('WP_HOME', '{wordpressUrl}'); define('WP_SITEURL', '{wordpressUrl}');")
     .WithVolume("wordpress_data", "/var/www/html/wp-content", isReadOnly: false)
-    .WithEndpoint(targetPort: 80, port: wpPort, scheme: "http", name: "wordpress-http", env: "WORDPRESS_URL", isExternal: true, isProxied: false, protocol: ProtocolType.Tcp)
+    .WithEndpoint(targetPort: 80, port: wpPort, scheme: "http", name: "wordpress-http", env: "WORDPRESS_ENDPOINT_URL", isExternal: true, isProxied: false, protocol: ProtocolType.Tcp)
+    .WithEntrypoint("/bin/sh")
+    .WithArgs(new[] { "-c", wordpressInitScript })
     .WithReference(mysql)
     .WaitFor(mysql)
     .WithReference(wordpressDatabase)
@@ -47,3 +85,12 @@ Console.WriteLine("Aspire stack configured.");
 Console.WriteLine("Starting AppHost...");
 
 builder.Build().Run();
+
+internal sealed record WordpressConfig
+{
+    public string WordpressAdminUser { get; init; } = "admin";
+    public string WordpressAdminPassword { get; init; } = "localadminpass";
+    public string WordpressAdminEmail { get; init; } = "admin@example.com";
+    public string WordpressSiteTitle { get; init; } = "w7nextui";
+    public string? WordpressUrl { get; init; }
+}
