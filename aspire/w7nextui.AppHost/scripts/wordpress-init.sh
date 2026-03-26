@@ -108,10 +108,32 @@ else
   ls -l "$ACF_JSON_DEST" || true
 fi
 
-# Optional ACF CLI command to sync field groups (if the plugin CLI command exists)
-if command -v wp >/dev/null 2>&1 && wp help acf --path=$WP_PATH --allow-root >/dev/null 2>&1; then
-  echo "[w7nextui-init] Running wp acf sync to apply JSON field groups"
-  wp acf sync --path=$WP_PATH --allow-root || true
+# ACF sync path: try ACF CLI then native ACF API fallback
+if command -v wp >/dev/null 2>&1; then
+  echo "[w7nextui-init] Checking ACF sync capabilities"
+
+  # Primary: wp acf sync (when wp-cli/acf-command plugin exists)
+  if wp help acf --path=$WP_PATH --allow-root >/dev/null 2>&1; then
+    echo "[w7nextui-init] Running wp acf sync"
+    wp acf sync --path=$WP_PATH --allow-root
+    sync_exit=$?
+    if [ $sync_exit -eq 0 ]; then
+      echo "[w7nextui-init] wp acf sync succeeded"
+    else
+      echo "[w7nextui-init] WARNING: wp acf sync failed with exit code $sync_exit"
+    fi
+  else
+    sync_exit=1
+    echo "[w7nextui-init] wp acf command not found; ACF CLI unavailable"
+  fi
+
+  # Secondary: use ACF PHP API directly if wp acf sync is unavailable/failed
+  if [ $sync_exit -ne 0 ]; then
+    echo "[w7nextui-init] Fallback: use wp eval to call ACF sync API"
+    wp eval --path=$WP_PATH --allow-root 'if (function_exists("acf_sync")) { acf_sync(); echo "acf_sync() executed"; } elseif (function_exists("acf_get_local_field_groups") && function_exists("acf_import_field_group")) { $groups = acf_get_local_field_groups(); if (is_array($groups)) { foreach ($groups as $group) { if (is_array($group) && isset($group["key"])) { acf_import_field_group($group); } } echo "acf_import_field_group fallback executed"; } else { echo "acf_get_local_field_groups returned non-array"; } } else { echo "ACF sync API not available"; }' || true
+  fi
+else
+  echo "[w7nextui-init] WARNING: wp-cli not available, skipping ACF sync"
 fi
 
 # Debug: list WP ACF field groups in DB
