@@ -51,7 +51,7 @@ if ! wp core is-installed --path=$WP_PATH --allow-root >/dev/null 2>&1; then
 fi
 
 # Ensure plugins are installed and active (idempotent)
-PLUGINS="akismet jetpack advanced-custom-fields"
+PLUGINS="akismet jetpack advanced-custom-fields wp-graphql wp-graphql-jwt-authentication"
 for plugin in $PLUGINS; do
   if ! wp plugin is-installed $plugin --path=$WP_PATH --allow-root >/dev/null 2>&1; then
     echo "Installing plugin: $plugin"
@@ -62,6 +62,20 @@ for plugin in $PLUGINS; do
   fi
 
 done
+
+# Ensure WPGraphQL endpoint is available before proceeding
+for i in $(seq 1 15); do
+  if wp eval --path=$WP_PATH --allow-root 'echo defined("WPGRAPHQL_VERSION") ? "ok" : "missing";' 2>/dev/null | grep -q ok; then
+    echo "WPGraphQL plugin is active (attempt $i)."
+    break
+  fi
+  echo "Waiting for WPGraphQL to become active (attempt $i)..."
+  sleep 2
+done
+
+if ! wp eval --path=$WP_PATH --allow-root 'echo defined("WPGRAPHQL_VERSION") ? "ok" : "missing";' 2>/dev/null | grep -q ok; then
+  echo 'WARNING: WPGraphQL did not become active; verify plugin installation and activation.'
+fi
 
 disable_schema_line="add_filter('acf/settings/enable_schema', '__return_true');"
 FUNCTIONS_FILE="$WP_PATH/wp-content/themes/$(wp theme list --status=active --field=name --path=$WP_PATH --allow-root 2>/dev/null | head -n 1)/functions.php"
