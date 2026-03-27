@@ -40,6 +40,7 @@ dotnet run
 
 4. Visit WordPress admin/application at `http://localhost:8081`.
 5. Visit phpMyAdmin at `http://localhost:8082`.
+6. (Optional) When `ui/` directory is present, AppHost now auto-starts Next.js in a node container at `http://localhost:3000`.
 
 ---
 

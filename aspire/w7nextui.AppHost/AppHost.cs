@@ -5,6 +5,7 @@ using System.Text.Json;
 var wpPort = int.Parse(Environment.GetEnvironmentVariable("WORDPRESS_PORT") ?? "8081");
 var phpMyAdminPort = int.Parse(Environment.GetEnvironmentVariable("PHPMYADMIN_PORT") ?? "8082");
 var mysqlPort = int.Parse(Environment.GetEnvironmentVariable("MYSQL_PORT") ?? "3306");
+var nextPort = int.Parse(Environment.GetEnvironmentVariable("NEXT_PORT") ?? "3000");
 
 var builder = DistributedApplication.CreateBuilder(args);
 
@@ -52,7 +53,9 @@ if (!File.Exists(scriptPath))
     throw new FileNotFoundException("WordPress startup script not found", scriptPath);
 }
 
-var wordpressInitScript = File.ReadAllText(scriptPath);
+var wordpressInitScript = File.ReadAllText(scriptPath)
+    .Replace("\r\n", "\n")
+    .Replace("\r", "\n");
 
 var acfJsonHostPath = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "acf-json"));
 if (!Directory.Exists(acfJsonHostPath))
@@ -70,6 +73,22 @@ if (OperatingSystem.IsWindows() && acfJsonHostPath.Length > 2 && acfJsonHostPath
     acfJsonHostBindPath = "/" + char.ToLowerInvariant(normalized[0]) + normalized.Substring(2);
     Console.WriteLine($"[w7nextui-apphost] Converted acf-json host path from '{acfJsonHostPath}' to '{acfJsonHostBindPath}' for Docker mount");
 }
+
+var repoRoot = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", ".."));
+var uiHostPath = Path.Combine(repoRoot, "ui");
+if (!Directory.Exists(uiHostPath))
+{
+    throw new DirectoryNotFoundException($"[w7nextui-apphost] ui folder not found at expected path: {uiHostPath}. Please place the Next.js app in the root /ui folder.");
+}
+
+var uiHostBindPath = uiHostPath;
+if (OperatingSystem.IsWindows() && uiHostPath.Length > 2 && uiHostPath[1] == ':')
+{
+    var normalizedUi = uiHostPath.Replace('\\', '/');
+    uiHostBindPath = "/" + char.ToLowerInvariant(normalizedUi[0]) + normalizedUi.Substring(2);
+    Console.WriteLine($"[w7nextui-apphost] Converted ui host path from '{uiHostPath}' to '{uiHostBindPath}' for Docker mount");
+}
+
 
 var wordpress = builder.AddContainer("wordpress", "wordpress:beta-7.0-apache")
     .WithEnvironment("WORDPRESS_DB_NAME", "wordpress")
@@ -93,13 +112,35 @@ var wordpress = builder.AddContainer("wordpress", "wordpress:beta-7.0-apache")
     .WithBindMount(acfJsonHostBindPath, "/var/www/acf-json", isReadOnly: true)
     .WithEnvironment("ACF_JSON_PATH", "/var/www/acf-json")
     .WithEndpoint(targetPort: 80, port: wpPort, scheme: "http", name: "wordpress-http", env: "WORDPRESS_ENDPOINT_URL", isExternal: true, isProxied: false, protocol: ProtocolType.Tcp)
-    .WithEntrypoint("/bin/sh")
+    .WithEntrypoint("/bin/bash")
     .WithArgs(new[] { "-c", wordpressInitScript })
     .WithReference(mysql)
     .WaitFor(mysql)
     .WithReference(wordpressDatabase)
     .WaitFor(wordpressDatabase)
     ;
+
+
+if (Directory.Exists(uiHostPath))
+{
+    builder.AddJavaScriptApp("nextjs", uiHostPath, runScriptName: "dev")
+        .WithPnpm()
+        .WithReference(mysql)
+        .WaitFor(mysql)
+        .WithReference(wordpressDatabase)
+        .WaitFor(wordpressDatabase)
+        .WithHttpEndpoint(
+            env: "PORT",
+            port: nextPort,
+            isProxied: true
+        )
+        .WithEnvironment("NEXT_PUBLIC_WP_API", wordpressUrl);
+}
+else
+{
+    throw new DirectoryNotFoundException($"[w7nextui-apphost] ui folder not found at expected path: {uiHostPath}. Please place the Next.js app in the root /ui folder.");
+}
+
 
 Console.WriteLine("Aspire stack configured.");
 Console.WriteLine("Starting AppHost...");
