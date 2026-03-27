@@ -15,6 +15,43 @@ Each file now includes:
 - `acf_schema` top-level block (`enabled: true`, `schema_type: <SchemaType>`)
 - `schema_property` on fields, mapped to Schema.org properties like `headline`, `description`, `image`, `url`, `telephone`, `sameAs`, etc.
 
+## Adding Custom Post Types and Taxonomies
+
+The platform bootstrap already supports custom post type and taxonomy registration in `aspire/w7nextui.AppHost/scripts/wordpress-init.sh` via `functions.php` injection. The ready-made example registers:
+
+- `w7nextui_project` as custom post type
+- `w7nextui_project_category` as taxonomy
+
+If you want to add your own, either edit your theme's `functions.php` or add one of these WP-CLI snippets in a custom mu-plugin:
+
+```php
+add_action('init', function () {
+  register_post_type('your_cpt', [
+    'label' => 'Your CPT',
+    'public' => true,
+    'supports' => ['title', 'editor', 'thumbnail', 'excerpt', 'custom-fields'],
+    'show_in_rest' => true,
+  ]);
+
+  register_taxonomy('your_tax', 'your_cpt', [
+    'label' => 'Your Taxonomy',
+    'hierarchical' => true,
+    'show_in_rest' => true,
+  ]);
+});
+```
+
+Then create or update ACF field group location to `post_type == your_cpt` and/or `taxonomy == your_tax`.
+
+## Flexible config approach (preferred)
+
+The init script now supports external configuration from:
+
+- `aspire/w7nextui.AppHost/scripts/custom-post-types.json`
+- `aspire/w7nextui.AppHost/scripts/custom-post-types.sh` (load custom shell logic)
+
+For next dev iteration, you can manage post types/taxonomies purely in JSON and avoid embedding registration code directly in `wordpress-init.sh`.
+
 ## Live ACF settings that enable this feature
 
 In WordPress (theme or mu-plugin):
