@@ -16,3 +16,4 @@ obj/
 node_modules/
 ui/.pnpm-store/
 ui/pnpm-lock.yaml
+.playwright-mcp/
