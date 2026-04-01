@@ -164,16 +164,6 @@ _Pro tip_: The entire setup takes ~1 minute on a modern machine thanks to automa
    npm run dev
    ```
 
-### Alternative: Docker Compose
-
-If .NET Aspire isn't available:
-
-```bash
-docker compose up -d
-```
-
-Then run the frontend as above.
-
 ## 📖 Usage Examples
 
 ### Creating Content
@@ -196,11 +186,9 @@ Then run the frontend as above.
 
 ### Customizing Fields
 
-Edit ACF field groups in `aspire/w7nextui.AppHost/acf-json/`. See [ACF Integration Guide](docs/readme.md) for details.
+Edit ACF field groups in `aspire/w7nextui.AppHost/scripts/acf.php`. This PHP file defines field groups programmatically. After changes, restart the containers to sync.
 
-### Customizing Fields
-
-Edit ACF field groups in `aspire/w7nextui.AppHost/acf-json/`. See [ACF Integration Guide](docs/readme.md) for details.
+See [ACF Integration Guide](docs/readme.md) for details.
 
 ### Adding Custom Post Types
 
@@ -284,11 +272,11 @@ _Tip_: Use environment variables for production URLs (e.g., `WORDPRESS_URL=https
 
 ## �🔧 Troubleshooting
 
-- **WordPress not loading**: Check Docker containers: `docker ps`. Restart with `docker compose down && docker compose up -d`.
+- **WordPress not loading**: Check Docker containers: `docker ps`. Restart containers if needed.
 - **GraphQL errors**: Verify WP-GraphQL plugin is active in WordPress admin. Check CORS settings.
 - **Frontend issues**: Clear Next.js cache: `rm -rf ui/.next`. Reinstall deps: `rm -rf node_modules && npm install`.
 - **Ports conflict**: Change ports in `aspire/w7nextui.AppHost/AppHost.cs` (e.g., 8081 to 8083).
-- **ACF not syncing**: Check `acf-json/` files and restart containers. Ensure ACF Pro is activated.
+- **ACF not syncing**: Check `scripts/acf.php` and restart containers. Ensure ACF Pro is activated. Ensure ACF Pro is activated.
 - **Docker issues**: Ensure Docker Desktop is running. On Windows, check WSL2. Increase RAM allocation in Docker settings.
 - **Build failures**: Verify Node.js version. Run `npm run lint` to check for errors.
 - **Database connection**: Check MySQL logs: `docker logs <mysql-container>`. Reset with `docker volume rm w7nextui_mysql_data`.
