@@ -20,9 +20,13 @@ export type BlogPostModel = {
   title: string;
   slug: string;
   content: string;
+  excerpt: string;
   date: string;
+  displayDate: string;
+  readTimeMinutes: number;
   author: string;
   categories: Array<{ name: string; slug: string }>;
+  tags: Array<{ name: string; slug: string }>;
   featuredImage?: {
     sourceUrl: string;
     altText?: string;
@@ -105,7 +109,10 @@ export function mapBlogPost(raw: any): BlogPostModel | null {
     title: post.title || '',
     slug: post.slug || '',
     content: post.content || '',
+    excerpt: stripHtml(post.excerpt || ''),
     date: post.date || '',
+    displayDate: formatDisplayDate(post.date),
+    readTimeMinutes: estimateReadTime(post.content || ''),
     author: post.author?.node?.name || 'Unknown',
     categories: Array.isArray(post.categories?.nodes)
       ? post.categories.nodes.map((cat: any) => ({
@@ -113,13 +120,19 @@ export function mapBlogPost(raw: any): BlogPostModel | null {
           slug: cat.slug || '',
         }))
       : [],
+    tags: Array.isArray(post.tags?.nodes)
+      ? post.tags.nodes.map((tag: any) => ({
+          name: tag.name || '',
+          slug: tag.slug || '',
+        }))
+      : [],
     featuredImage: post.featuredImage?.node ? {
       sourceUrl: post.featuredImage.node.sourceUrl || '',
       altText: post.featuredImage.node.altText || '',
     } : undefined,
     seo: {
-      title: post.seo?.title || post.title || '',
-      description: post.seo?.metaDesc || '',
+      title: post.title || '',
+      description: stripHtml(post.excerpt || ''),
     },
   };
 }
@@ -161,9 +174,12 @@ export type BlogPostListItemModel = {
   title: string;
   slug: string;
   excerpt: string;
+  excerptText: string;
   date: string;
+  displayDate: string;
   author: string;
   categories: Array<{ name: string; slug: string }>;
+  tags: Array<{ name: string; slug: string }>;
   featuredImage: { sourceUrl: string; altText: string } | null;
 };
 
@@ -176,12 +192,20 @@ export function mapBlogPostsList(raw: any): BlogPostListItemModel[] {
     title: p.title || '',
     slug: p.slug || '',
     excerpt: p.excerpt || '',
+    excerptText: stripHtml(p.excerpt || ''),
     date: p.date || '',
+    displayDate: formatDisplayDate(p.date),
     author: p.author?.node?.name || 'Unknown',
     categories: Array.isArray(p.categories?.nodes)
       ? p.categories.nodes.map((cat: any) => ({
           name: cat.name || '',
           slug: cat.slug || '',
+        }))
+      : [],
+    tags: Array.isArray(p.tags?.nodes)
+      ? p.tags.nodes.map((tag: any) => ({
+          name: tag.name || '',
+          slug: tag.slug || '',
         }))
       : [],
     featuredImage: p.featuredImage?.node
@@ -191,4 +215,33 @@ export function mapBlogPostsList(raw: any): BlogPostListItemModel[] {
         }
       : null,
   }));
+}
+
+function stripHtml(value: string): string {
+  return value
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&#8217;/g, "'")
+    .replace(/&quot;/g, '"')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function formatDisplayDate(value: string): string {
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.getTime())) {
+    return value;
+  }
+
+  return new Intl.DateTimeFormat('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  }).format(parsed);
+}
+
+function estimateReadTime(content: string): number {
+  const wordCount = stripHtml(content).split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.ceil(wordCount / 200));
 }

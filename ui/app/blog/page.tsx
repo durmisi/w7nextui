@@ -8,12 +8,10 @@ export const metadata = {
 
 export default function BlogPage() {
   return (
-    <main className="max-w-6xl mx-auto px-4 py-20">
-      <div className="mb-10">
-        <h1 className="text-2xl sm:text-3xl font-bold text-gray-50">Blog</h1>
-        <p className="mt-1 text-sm text-gray-500">Articles and updates.</p>
+    <main className="blog-shell">
+      <div className="mx-auto max-w-6xl px-4 py-14 sm:py-16 lg:py-20">
+        <ClientBlogList />
       </div>
-      <ClientBlogList />
     </main>
   );
 }

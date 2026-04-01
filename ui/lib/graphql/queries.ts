@@ -36,6 +36,7 @@ export const GET_BLOG_POST_BY_SLUG = gql`
       title
       slug
       content
+      excerpt
       date
       author {
         node {
@@ -48,15 +49,17 @@ export const GET_BLOG_POST_BY_SLUG = gql`
           slug
         }
       }
+      tags {
+        nodes {
+          name
+          slug
+        }
+      }
       featuredImage {
         node {
           sourceUrl
           altText
         }
-      }
-      seo {
-        title
-        metaDesc
       }
     }
   }
@@ -122,6 +125,12 @@ export const GET_ALL_POSTS = gql`
           }
         }
         categories {
+          nodes {
+            name
+            slug
+          }
+        }
+        tags {
           nodes {
             name
             slug
