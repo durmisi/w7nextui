@@ -20,10 +20,6 @@
 	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 	    <CopyToPublishDirectory>Always</CopyToPublishDirectory>
 	  </None>
-	  <None Update="acf-json\**\*">
-	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-	    <CopyToPublishDirectory>Always</CopyToPublishDirectory>
-	  </None>
 	</ItemGroup>
 
 </Project>

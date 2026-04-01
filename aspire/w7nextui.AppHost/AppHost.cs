@@ -57,23 +57,6 @@ var wordpressInitScript = File.ReadAllText(scriptPath)
     .Replace("\r\n", "\n")
     .Replace("\r", "\n");
 
-var acfJsonHostPath = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "acf-json"));
-if (!Directory.Exists(acfJsonHostPath))
-{
-    Console.WriteLine("[w7nextui-apphost] WARNING: acf-json host directory not found: " + acfJsonHostPath);
-}
-
-// Docker bind mounts are handled by WithBindMount() in Aspire.
-// Keep a windows path as is, since bind mount should accept absolute host directory paths.
-var acfJsonHostBindPath = acfJsonHostPath;
-if (OperatingSystem.IsWindows() && acfJsonHostPath.Length > 2 && acfJsonHostPath[1] == ':')
-{
-    // Convert to Docker-compatible path for Kubernetes or platforms that require /c style.
-    var normalized = acfJsonHostPath.Replace('\\', '/');
-    acfJsonHostBindPath = "/" + char.ToLowerInvariant(normalized[0]) + normalized.Substring(2);
-    Console.WriteLine($"[w7nextui-apphost] Converted acf-json host path from '{acfJsonHostPath}' to '{acfJsonHostBindPath}' for Docker mount");
-}
-
 var repoRoot = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", ".."));
 var uiHostPath = Path.Combine(repoRoot, "ui");
 if (!Directory.Exists(uiHostPath))
@@ -97,7 +80,7 @@ var wordpress = builder.AddContainer("wordpress", "wordpress:beta-7.0-apache")
     .WithEnvironment("WORDPRESS_ADMIN_EMAIL", wordpressAdminEmail)
     .WithEnvironment("WORDPRESS_SITE_TITLE", wordpressSiteTitle)
     .WithEnvironment("WORDPRESS_URL", wordpressUrl)
-    .WithEnvironment("WORDPRESS_PLUGINS", "akismet jetpack advanced-custom-fields")
+    .WithEnvironment("WORDPRESS_PLUGINS", "akismet jetpack wp-graphql wp-graphql-jwt-authentication")
     .WithEnvironment("WORDPRESS_DB_USER", "root")
     .WithEnvironment("WORDPRESS_DB_PASSWORD", mysqlpass)
     .WithEnvironment("WORDPRESS_DB_HOST", "mysql:" + mysqlPort.ToString())
@@ -108,9 +91,6 @@ var wordpress = builder.AddContainer("wordpress", "wordpress:beta-7.0-apache")
     .WithEnvironment("WORDPRESS_URL", wordpressUrl)
     .WithEnvironment("WORDPRESS_CONFIG_EXTRA", $"define('FS_METHOD', 'direct'); define('WP_HOME', '{wordpressUrl}'); define('WP_SITEURL', '{wordpressUrl}');")
     .WithVolume("wordpress_data", "/var/www/html/wp-content", isReadOnly: false)
-    // Mount host acf-json into container path used by wordpress-init.sh
-    .WithBindMount(acfJsonHostBindPath, "/var/www/acf-json", isReadOnly: true)
-    .WithEnvironment("ACF_JSON_PATH", "/var/www/acf-json")
     .WithEndpoint(targetPort: 80, port: wpPort, scheme: "http", name: "wordpress-http", env: "WORDPRESS_ENDPOINT_URL", isExternal: true, isProxied: false, protocol: ProtocolType.Tcp)
     .WithEntrypoint("/bin/bash")
     .WithArgs(new[] { "-c", wordpressInitScript })
