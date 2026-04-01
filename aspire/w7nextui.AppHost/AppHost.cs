@@ -1,6 +1,5 @@
 using System.IO;
 using System.Net.Sockets;
-using System.Text.Json;
 
 var wpPort = int.Parse(Environment.GetEnvironmentVariable("WORDPRESS_PORT") ?? "8081");
 var phpMyAdminPort = int.Parse(Environment.GetEnvironmentVariable("PHPMYADMIN_PORT") ?? "8082");
@@ -30,32 +29,24 @@ mysql.WithPhpMyAdmin(phpMyAdmin =>
     phpMyAdmin.WithEndpoint(targetPort: 80, port: phpMyAdminPort, scheme: "http", name: "phpmyadmin-http", env: "PHPMYADMIN_URL", isExternal: true, isProxied: false, protocol: ProtocolType.Tcp);
 }, "phpmyadmin");
 
-// WordPress auto-install configuration from an external file
-var configPath = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "scripts", "wordpress-config.json"));
-if (!File.Exists(configPath))
+// WordPress scripts folder – mounted read-only inside the container at /scripts.
+// The init script reads wordpress-config.json at runtime; AppHost only supplies runtime-computed values as env vars.
+var scriptsPath = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "scripts"));
+if (!Directory.Exists(scriptsPath))
 {
-    throw new FileNotFoundException("WordPress configuration not found", configPath);
+    throw new DirectoryNotFoundException("WordPress scripts folder not found: " + scriptsPath);
 }
 
-var wordpressConfig = JsonSerializer.Deserialize<WordpressConfig>(File.ReadAllText(configPath))
-    ?? throw new InvalidOperationException("Invalid WordPress config file");
-
-var wordpressAdminUser = Environment.GetEnvironmentVariable("WORDPRESS_ADMIN_USER") ?? wordpressConfig.WordpressAdminUser;
-var wordpressAdminPassword = Environment.GetEnvironmentVariable("WORDPRESS_ADMIN_PASSWORD") ?? wordpressConfig.WordpressAdminPassword;
-var wordpressAdminEmail = Environment.GetEnvironmentVariable("WORDPRESS_ADMIN_EMAIL") ?? wordpressConfig.WordpressAdminEmail;
-var wordpressSiteTitle = Environment.GetEnvironmentVariable("WORDPRESS_SITE_TITLE") ?? wordpressConfig.WordpressSiteTitle;
-var wordpressUrl = Environment.GetEnvironmentVariable("WORDPRESS_URL") ?? wordpressConfig.WordpressUrl ?? $"http://localhost:{wpPort}";
-
-// External script path; for local development, set this to the apphost scripts folder.
-var scriptPath = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "scripts", "wordpress-init.sh"));
-if (!File.Exists(scriptPath))
+var scriptsBindPath = scriptsPath;
+if (OperatingSystem.IsWindows() && scriptsPath.Length > 2 && scriptsPath[1] == ':')
 {
-    throw new FileNotFoundException("WordPress startup script not found", scriptPath);
+    var normalizedScripts = scriptsPath.Replace('\\', '/');
+    scriptsBindPath = "/" + char.ToLowerInvariant(normalizedScripts[0]) + normalizedScripts.Substring(2);
+    Console.WriteLine($"[w7nextui-apphost] Converted scripts path from '{scriptsPath}' to '{scriptsBindPath}' for Docker mount");
 }
 
-var wordpressInitScript = File.ReadAllText(scriptPath)
-    .Replace("\r\n", "\n")
-    .Replace("\r", "\n");
+// wordpressUrl is the only config value kept in AppHost; it wires the Next.js NEXT_PUBLIC_WP_API env var.
+var wordpressUrl = Environment.GetEnvironmentVariable("WORDPRESS_URL") ?? $"http://localhost:{wpPort}";
 
 var repoRoot = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", ".."));
 var uiHostPath = Path.Combine(repoRoot, "ui");
@@ -74,26 +65,13 @@ if (OperatingSystem.IsWindows() && uiHostPath.Length > 2 && uiHostPath[1] == ':'
 
 
 var wordpress = builder.AddContainer("wordpress", "wordpress:beta-7.0-apache")
-    .WithEnvironment("WORDPRESS_DB_NAME", "wordpress")
-    .WithEnvironment("WORDPRESS_ADMIN_USER", wordpressAdminUser)
-    .WithEnvironment("WORDPRESS_ADMIN_PASSWORD", wordpressAdminPassword)
-    .WithEnvironment("WORDPRESS_ADMIN_EMAIL", wordpressAdminEmail)
-    .WithEnvironment("WORDPRESS_SITE_TITLE", wordpressSiteTitle)
-    .WithEnvironment("WORDPRESS_URL", wordpressUrl)
-    .WithEnvironment("WORDPRESS_PLUGINS", "akismet jetpack wp-graphql wp-graphql-jwt-authentication")
-    .WithEnvironment("WORDPRESS_DB_USER", "root")
     .WithEnvironment("WORDPRESS_DB_PASSWORD", mysqlpass)
     .WithEnvironment("WORDPRESS_DB_HOST", "mysql:" + mysqlPort.ToString())
-    .WithEnvironment("WORDPRESS_ADMIN_USER", wordpressAdminUser)
-    .WithEnvironment("WORDPRESS_ADMIN_PASSWORD", wordpressAdminPassword)
-    .WithEnvironment("WORDPRESS_ADMIN_EMAIL", wordpressAdminEmail)
-    .WithEnvironment("WORDPRESS_SITE_TITLE", wordpressSiteTitle)
-    .WithEnvironment("WORDPRESS_URL", wordpressUrl)
-    .WithEnvironment("WORDPRESS_CONFIG_EXTRA", $"define('FS_METHOD', 'direct'); define('WP_HOME', '{wordpressUrl}'); define('WP_SITEURL', '{wordpressUrl}');")
+    .WithBindMount(scriptsBindPath, "/scripts", isReadOnly: true)
     .WithVolume("wordpress_data", "/var/www/html/wp-content", isReadOnly: false)
     .WithEndpoint(targetPort: 80, port: wpPort, scheme: "http", name: "wordpress-http", env: "WORDPRESS_ENDPOINT_URL", isExternal: true, isProxied: false, protocol: ProtocolType.Tcp)
     .WithEntrypoint("/bin/bash")
-    .WithArgs(new[] { "-c", wordpressInitScript })
+    .WithArgs(new[] { "/scripts/wordpress-init.sh" })
     .WithReference(mysql)
     .WaitFor(mysql)
     .WithReference(wordpressDatabase)
@@ -127,11 +105,3 @@ Console.WriteLine("Starting AppHost...");
 
 builder.Build().Run();
 
-internal sealed record WordpressConfig
-{
-    public string WordpressAdminUser { get; init; } = "admin";
-    public string WordpressAdminPassword { get; init; } = "localadminpass";
-    public string WordpressAdminEmail { get; init; } = "admin@example.com";
-    public string WordpressSiteTitle { get; init; } = "w7nextui";
-    public string? WordpressUrl { get; init; }
-}

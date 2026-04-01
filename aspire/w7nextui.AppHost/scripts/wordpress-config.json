@@ -3,5 +3,8 @@
   "wordpressAdminPassword": "localadminpass",
   "wordpressAdminEmail": "admin@example.com",
   "wordpressSiteTitle": "w7nextui",
-  "wordpressUrl": "http://localhost:8081"
+  "wordpressUrl": "http://localhost:8081",
+  "wordpressDbName": "wordpress",
+  "wordpressDbUser": "root",
+  "wordpressPlugins": "akismet jetpack wp-graphql wp-graphql-jwt-authentication"
 }
