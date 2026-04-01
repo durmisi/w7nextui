@@ -64,6 +64,20 @@ export function ClientBlogPage({ slug }: ClientBlogPageProps) {
     blogPost.categories.map((category) => category.slug),
   );
 
+  const stripHtml = (value: string) =>
+    value
+      .replace(/<[^>]*>/g, " ")
+      .replace(/&nbsp;/g, " ")
+      .replace(/&amp;/g, "&")
+      .replace(/&#8217;/g, "'")
+      .replace(/&quot;/g, '"')
+      .replace(/\s+/g, " ")
+      .trim();
+
+  const isExcerptDuplicate =
+    blogPost.excerpt &&
+    stripHtml(blogPost.content || "").startsWith(blogPost.excerpt);
+
   return (
     <article className="max-w-5xl mx-auto px-4 py-12 sm:py-16 lg:py-20">
       <div className="mb-8">
@@ -99,11 +113,6 @@ export function ClientBlogPage({ slug }: ClientBlogPageProps) {
               {category.name}
             </span>
           ))}
-          {blogPost.tags.map((tag) => (
-            <span key={tag.slug} className="taxonomy-chip taxonomy-chip-muted">
-              #{tag.name}
-            </span>
-          ))}
         </div>
 
         <h1 className="mt-6 text-4xl font-bold leading-tight text-white sm:text-5xl">
@@ -118,7 +127,7 @@ export function ClientBlogPage({ slug }: ClientBlogPageProps) {
           <span>{blogPost.readTimeMinutes} min read</span>
         </div>
 
-        {blogPost.excerpt && (
+        {blogPost.excerpt && !isExcerptDuplicate && (
           <p className="mt-5 max-w-3xl text-base leading-8 text-gray-300">
             {blogPost.excerpt}
           </p>
@@ -149,6 +158,16 @@ export function ClientBlogPage({ slug }: ClientBlogPageProps) {
                      prose-img:rounded-lg prose-img:border prose-img:border-gray-800"
         />
       </div>
+
+      {blogPost.tags.length > 0 && (
+        <div className="mt-6 flex flex-wrap gap-2">
+          {blogPost.tags.map((tag) => (
+            <span key={tag.slug} className="taxonomy-chip taxonomy-chip-muted">
+              #{tag.name}
+            </span>
+          ))}
+        </div>
+      )}
 
       {relatedPosts.length > 0 && (
         <section className="mt-12 sm:mt-16">
