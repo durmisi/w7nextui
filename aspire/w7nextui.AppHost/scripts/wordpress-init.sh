@@ -110,14 +110,24 @@ fi
 
 # ---------------------------------------------------------------------------
 # Plugins — list sourced entirely from wordpress-config.json via $WORDPRESS_PLUGINS.
+# Entries can be WordPress.org slugs or full URLs (e.g. GitHub zip releases).
+# For URL entries the slug is derived from the archive basename.
 # ---------------------------------------------------------------------------
 for plugin in $WORDPRESS_PLUGINS; do
-  if ! wp plugin is-installed "$plugin" "--path=$WP_PATH" --allow-root >/dev/null 2>&1; then
-    echo "Installing plugin: $plugin"
+  case "$plugin" in
+    http://*|https://*)
+      _slug=$(basename "$plugin" .zip)
+      ;;
+    *)
+      _slug="$plugin"
+      ;;
+  esac
+  if ! wp plugin is-installed "$_slug" "--path=$WP_PATH" --allow-root >/dev/null 2>&1; then
+    echo "Installing plugin: $_slug"
     wp plugin install "$plugin" --activate "--path=$WP_PATH" --allow-root || true
   else
-    echo "Activating plugin: $plugin"
-    wp plugin activate "$plugin" "--path=$WP_PATH" --allow-root || true
+    echo "Activating plugin: $_slug"
+    wp plugin activate "$_slug" "--path=$WP_PATH" --allow-root || true
   fi
 done
 
