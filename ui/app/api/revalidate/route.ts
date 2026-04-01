@@ -18,6 +18,7 @@ export async function POST(request: NextRequest) {
   try {
     revalidatePath(`/blog/${slug}`);
     revalidatePath(`/${slug}`);
+    revalidatePath(`/projects/${slug}`);
     return NextResponse.json({ revalidated: true });
   } catch (error) {
     return NextResponse.json({ revalidated: false, error: (error as Error).message }, { status: 500 });

@@ -48,6 +48,12 @@ export const GET_BLOG_POST_BY_SLUG = gql`
           slug
         }
       }
+      featuredImage {
+        node {
+          sourceUrl
+          altText
+        }
+      }
       seo {
         title
         metaDesc
@@ -78,21 +84,13 @@ export const GET_PROJECT_BY_SLUG = gql`
       title
       slug
       content
-      projectDetails {
-        subtitle
-        summary
-        heroImage {
+      excerpt
+      date
+      featuredImage {
+        node {
           sourceUrl
           altText
         }
-        gallery {
-          sourceUrl
-          altText
-        }
-        projectUrl
-        repoUrl
-        status
-        featured
       }
     }
   }
@@ -103,6 +101,27 @@ export const GET_PROJECT_SLUGS = gql`
     projects(first: 100) {
       nodes {
         slug
+      }
+    }
+  }
+`;
+
+export const GET_ALL_PROJECTS = gql`
+  query GetAllProjects {
+    projects(first: 100, where: { orderby: { field: DATE, order: DESC } }) {
+      nodes {
+        id
+        title
+        slug
+        content
+        excerpt
+        date
+        featuredImage {
+          node {
+            sourceUrl
+            altText
+          }
+        }
       }
     }
   }
