@@ -6,5 +6,5 @@
   "wordpressUrl": "http://localhost:8081",
   "wordpressDbName": "wordpress",
   "wordpressDbUser": "root",
-  "wordpressPlugins": "akismet jetpack wp-graphql https://github.com/wp-graphql/wp-graphql-jwt-authentication/archive/refs/heads/master.zip"
+  "wordpressPlugins": "akismet jetpack advanced-custom-fields wp-graphql wp-graphql-acf https://github.com/wp-graphql/wp-graphql-jwt-authentication/archive/refs/heads/master.zip"
 }

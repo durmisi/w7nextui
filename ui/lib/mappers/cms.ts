@@ -62,6 +62,49 @@ export function mapLandingPage(raw: any): LandingPageModel | null {
   };
 }
 
+export type ProjectModel = {
+  id: string;
+  title: string;
+  slug: string;
+  content: string;
+  subtitle: string;
+  summary: string;
+  heroImage: { sourceUrl: string; altText: string } | null;
+  gallery: Array<{ sourceUrl: string; altText: string }>;
+  projectUrl: string;
+  repoUrl: string;
+  status: 'in_progress' | 'completed' | 'archived' | string;
+  featured: boolean;
+};
+
+export function mapProject(raw: any): ProjectModel | null {
+  if (!raw?.project) return null;
+  const p = raw.project;
+  const d = p.projectDetails ?? {};
+
+  return {
+    id: p.id,
+    title: p.title || '',
+    slug: p.slug || '',
+    content: p.content || '',
+    subtitle: d.subtitle || '',
+    summary: d.summary || '',
+    heroImage: d.heroImage?.sourceUrl
+      ? { sourceUrl: d.heroImage.sourceUrl, altText: d.heroImage.altText || '' }
+      : null,
+    gallery: Array.isArray(d.gallery)
+      ? d.gallery.map((img: any) => ({
+          sourceUrl: img?.sourceUrl || '',
+          altText: img?.altText || '',
+        }))
+      : [],
+    projectUrl: d.projectUrl || '',
+    repoUrl: d.repoUrl || '',
+    status: d.status || 'in_progress',
+    featured: Boolean(d.featured),
+  };
+}
+
 export function mapBlogPost(raw: any): BlogPostModel | null {
   if (!raw?.post) return null;
   const post = raw.post;

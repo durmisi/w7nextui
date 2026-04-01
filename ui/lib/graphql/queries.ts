@@ -70,3 +70,40 @@ export const GET_SLUGS = gql`
     }
   }
 `;
+
+export const GET_PROJECT_BY_SLUG = gql`
+  query GetProject($slug: ID!) {
+    project(id: $slug, idType: SLUG) {
+      id
+      title
+      slug
+      content
+      projectDetails {
+        subtitle
+        summary
+        heroImage {
+          sourceUrl
+          altText
+        }
+        gallery {
+          sourceUrl
+          altText
+        }
+        projectUrl
+        repoUrl
+        status
+        featured
+      }
+    }
+  }
+`;
+
+export const GET_PROJECT_SLUGS = gql`
+  query GetProjectSlugs {
+    projects(first: 100) {
+      nodes {
+        slug
+      }
+    }
+  }
+`;

@@ -66,8 +66,14 @@ fi
 APACHE_PID=$!
 
 # If a previous successful run left the ready marker, skip setup entirely.
+# ACF field-group sync still runs on every boot (it is idempotent and cheap).
 if [ -f "$READY_MARKER" ]; then
   echo 'WordPress already initialized (ready marker found); skipping setup.'
+  echo 'Syncing mu-plugins...'
+  mkdir -p "$WP_PATH/wp-content/mu-plugins"
+  cp /scripts/register-cpt.php "$WP_PATH/wp-content/mu-plugins/w7nextui-cpt.php"
+  echo 'Running ACF field group sync...'
+  wp eval-file /scripts/acf.php "--path=$WP_PATH" --allow-root || true
   wait $APACHE_PID
   exit 0
 fi
@@ -144,6 +150,25 @@ done
 if ! wp eval "--path=$WP_PATH" --allow-root 'echo defined("WPGRAPHQL_VERSION") ? "ok" : "missing";' 2>/dev/null | grep -q ok; then
   echo 'WARNING: WPGraphQL did not become active; verify plugin installation and activation.'
 fi
+
+# ---------------------------------------------------------------------------
+# Custom post types — copy mu-plugin so WordPress registers the CPT on every
+# request. Must happen before ACF sync so ACF can attach fields to it.
+# ---------------------------------------------------------------------------
+echo 'Installing CPT mu-plugin...'
+mkdir -p "$WP_PATH/wp-content/mu-plugins"
+cp /scripts/register-cpt.php "$WP_PATH/wp-content/mu-plugins/w7nextui-cpt.php"
+
+# Flush rewrite rules so the /projects/ slug resolves immediately.
+wp rewrite flush "--path=$WP_PATH" --allow-root || true
+
+# ---------------------------------------------------------------------------
+# ACF field-group config — runs after all plugins are active.
+# acf.php is the single source of truth; acf_import_field_group() upserts each
+# group by key so this is safe to re-run at any time.
+# ---------------------------------------------------------------------------
+echo 'Running ACF field group sync...'
+wp eval-file /scripts/acf.php "--path=$WP_PATH" --allow-root || true
 
 # ---------------------------------------------------------------------------
 # Mark the install as complete.
