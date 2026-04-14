@@ -1,218 +1,119 @@
-# w7nextui: Rapid Headless WordPress Development with Next.js
+# w7nextui
 
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Docker Compose](https://img.shields.io/badge/Docker%20Compose-v2+-blue.svg)](https://docs.docker.com/compose/)
 [![Next.js](https://img.shields.io/badge/Next.js-16.2+-black.svg)](https://nextjs.org/)
 [![WordPress](https://img.shields.io/badge/WordPress-6.6+-blue.svg)](https://wordpress.org/)
 
-A modern, developer-friendly stack for building dynamic websites, portfolios, and blogs. Combine the familiarity of WordPress as a headless CMS with the power of Next.js for blazing-fast, SEO-optimized frontends. Orchestrated by Docker Compose for seamless local development—get WordPress installed and configured in under a minute!
+A practical headless WordPress starter for developers and agencies.
 
-Perfect for developers, agencies, and designers who want to prototype websites quickly without sacrificing performance or scalability.
+Combine WordPress scripting, Docker automation, and a Next.js frontend to build a clean JAMstack workflow where content editors stay in WordPress and developers ship fast, modern sites.
 
-## Table of Contents
+## Why this stack
 
-- [🚀 Key Features](#-key-features)
-- [🏗️ Architecture](#️-architecture)
-- [📋 Prerequisites](#-prerequisites)
-- [⚡ Quick Start](#-quick-start)
-- [🛠️ Detailed Setup](#️-detailed-setup)
-- [📖 Usage Examples](#-usage-examples)
-- [🔌 API Reference](#-api-reference)
-- [🧪 Development Workflow](#-development-workflow)
-- [🚀 Deployment](#-deployment)
-- [🔧 Troubleshooting](#-troubleshooting)
-- [🤝 Contributing](#-contributing)
-- [📄 License](#-license)
+This repo is built for teams that want:
 
-## 🚀 Key Features
+- a familiar WordPress CMS for content editing
+- a modern React frontend with SEO-friendly rendering
+- GraphQL-driven content delivery
+- Docker Compose orchestration for local development
+- an agency-ready platform for faster prototypes and handoffs
 
-- **Headless WordPress**: Use WordPress for content management via GraphQL API—no theme development needed.
-- **Next.js Frontend**: Server-side rendered React app with TypeScript, Tailwind CSS, and Apollo Client for GraphQL.
-- **Automated Setup**: WordPress installs automatically with WP-CLI, including plugins, custom post types, and ACF fields.
-- **Local Orchestration**: Docker Compose manages Docker containers for WordPress, MySQL, phpMyAdmin, and Next.js.
-- **SEO & Performance**: Built-in SEO optimization, image optimization, and fast loading times.
-- **Extensible**: Add custom fields with Advanced Custom Fields (ACF), support for Schema.org JSON-LD.
-- **Agency-Ready**: Ideal for client projects—rapid prototyping, easy content updates, and modern UI.
+By separating the backend CMS from the frontend, you get the best of both worlds: WordPress content management and Next.js performance.
 
-## Why This Stack?
+## What this project includes
 
-Traditional WordPress setups bundle frontend and backend, leading to bloated themes, security concerns, and slower performance. This headless approach separates concerns:
+- `docker-compose.yml`: starts `mysql`, `wordpress`, `phpmyadmin`, and `nextjs`.
+- `scripts/wordpress-init.sh`: bootstraps WordPress, installs plugins, enables WPGraphQL, registers custom post types, and syncs ACF field groups.
+- `scripts/wordpress-config.json`: default site config, admin credentials, and plugin list.
+- `ui/`: Next.js app using Apollo Client to fetch WP GraphQL data.
+- `ui/lib/graphql/queries.ts`: GraphQL schema queries for posts, projects, landing pages, and slugs.
+- `ui/components/ClientBlogList.tsx`: live blog feed built from WP GraphQL data.
 
-- **WordPress as CMS**: Familiar editor interface for content creators—no coding required.
-- **Next.js for Frontend**: Modern React framework with SSR/SSG for SEO, fast loading, and scalability.
-- **GraphQL API**: Type-safe, efficient data fetching vs. REST APIs.
-- **Docker Compose Orchestration**: Simplifies multi-service development with reproducible containers.
+## Architecture
 
-Benefits for agencies: Faster builds, better performance (up to 3x faster load times), easier maintenance, and future-proof scalability. Designers get Tailwind CSS for pixel-perfect, responsive designs.
+- **WordPress** runs as a Docker container and uses `wp-graphql` to expose content.
+- **MySQL** stores WordPress data.
+- **phpMyAdmin** provides optional database access.
+- **Next.js** renders pages on `localhost:3000` and fetches content from WordPress GraphQL.
 
-## 🏗️ Architecture
+### Stack flow
 
-```mermaid
-graph TD
-    A[Docker Compose Orchestrator] --> B[Docker Containers]
-    B --> C[WordPress<br/>Headless CMS<br/>Port 8081]
-    B --> D[MySQL<br/>Database<br/>Port 3306]
-    B --> E[phpMyAdmin<br/>DB Admin<br/>Port 8082]
-    B --> F[Next.js<br/>Frontend<br/>Port 3000]
+1. WordPress starts in Docker and boots with `scripts/wordpress-init.sh`.
+2. The script installs and activates plugins, including `wp-graphql`, `advanced-custom-fields`, and project-specific mu-plugins.
+3. Next.js connects to WordPress via the GraphQL endpoint and renders the frontend.
+4. Content updates in WordPress are reflected on the Next.js site via GraphQL queries.
 
-    C --> G[WP-GraphQL<br/>API]
-    G --> F
-    C --> H[ACF Fields<br/>Custom Content]
-    H --> G
-    D --> C
+## Quick start
 
-    F --> I[Apollo Client<br/>GraphQL Queries]
-    I --> G
-
-    J[Developer] --> A
-    J --> K[WordPress Admin]
-    K --> C
+```bash
+git clone <your-repo-url>
+cd w7nextui
+docker compose up -d --build
 ```
 
-- **WordPress**: Runs in Docker, auto-configured with plugins and custom types.
-- **GraphQL**: Exposes content via WP-GraphQL for type-safe queries.
-- **Next.js**: Fetches data at build time or runtime, renders pages dynamically.
-- **Docker Compose**: Simplifies multi-service development with health checks and dependencies.
+### Open the services
 
-## 📋 Prerequisites
+- WordPress: `http://localhost:8081`
+- WordPress Admin: `http://localhost:8081/wp-admin`
+- phpMyAdmin: `http://localhost:8082`
+- Next.js: `http://localhost:3000`
 
-- **Docker Engine + Compose**: [Download](https://www.docker.com/get-started) (running; minimum 4GB RAM, 2 CPUs recommended)
-- **Node.js**: [Download](https://nodejs.org/) (LTS 18+, tested with 20+)
-- **Package Manager**: npm (comes with Node.js), yarn, or pnpm
-- **OS**: Windows 10+, macOS 10.15+, or Linux (Ubuntu 18.04+)
+### Default WordPress credentials
 
-_Note_: Ensure Docker Desktop is running and has sufficient resources for containers.
+- Username: `admin`
+- Password: `localadminpass`
 
-## ⚡ Quick Start
+> The WordPress container uses `scripts/wordpress-config.json` and the bootstrap script to auto-install WordPress, install plugins, and sync ACF field groups.
 
-Get a full website running in minutes! WordPress installs automatically with all plugins and configurations.
+## Content workflow for developers and agencies
 
-1. **Clone and navigate**:
+1. Add or edit content in WordPress admin.
+2. Publish blog posts, projects, or homepage sections.
+3. Next.js loads the content from WP GraphQL and shows it on the frontend.
 
-   ```bash
-   git clone <your-repo-url>
-   cd w7nextui
-   ```
+This is the JAMstack workflow in action: WordPress supplies content, while Next.js provides the performant rendered experience.
 
-2. **Start with Docker Compose**:
+## Live GraphQL-powered blog
 
-   ```bash
-   cp .env.example .env
-   docker compose up -d --build
-   ```
+The blog page screenshot at `docs/blog.png` shows the frontend consuming WordPress posts through GraphQL and rendering a live archive page.
 
-   - WordPress: [http://localhost:8081](http://localhost:8081) (admin: admin/password)
-   - phpMyAdmin: [http://localhost:8082](http://localhost:8082)
-   - Next.js: [http://localhost:3000](http://localhost:3000)
+![Blog list powered by WP GraphQL](docs/blog.png)
 
-3. **That's it!** WordPress is ready with sample content. Visit the frontend to see your site.
+### Example GraphQL query
 
-_Pro tip_: The entire setup takes ~1 minute on a modern machine thanks to automated scripts.
-![Demo](images/demo-setup.gif) _(Placeholder: Add a GIF showing the setup process)_
-
-## 🛠️ Detailed Setup
-
-### Using Docker Compose (Primary Method)
-
-1. Copy the example env file:
-
-   ```bash
-   cp .env.example .env
-   ```
-
-2. Start the development stack:
-
-   ```bash
-   docker compose up -d --build
-   ```
-
-   This launches:
-   - MySQL database
-   - WordPress with auto-install
-   - phpMyAdmin for database management
-   - Next.js frontend
-
-3. Access services:
-   - WordPress Admin: [http://localhost:8081/wp-admin](http://localhost:8081/wp-admin)
-   - phpMyAdmin: [http://localhost:8082](http://localhost:8082)
-   - Frontend: [http://localhost:3000](http://localhost:3000)
-
-### Frontend Development (Separate Terminal)
-
-1. Navigate to UI:
-
-   ```bash
-   cd ui
-   ```
-
-2. Install dependencies:
-
-   ```bash
-   npm install
-   ```
-
-3. Start development server:
-   ```bash
-   npm run dev
-   ```
-
-## 📖 Usage Examples
-
-### Creating Content
-
-1. **Log into WordPress**: Go to [http://localhost:8081/wp-admin](http://localhost:8081/wp-admin) (admin/password).
-
-2. **Add a Blog Post**:
-   - Posts > Add New
-   - Write content, add featured image.
-   - Publish—appears instantly on [http://localhost:3000/blog](http://localhost:3000/blog).
-
-3. **Create a Project**:
-   - Projects > Add New (custom post type)
-   - Fill ACF fields (e.g., client, technologies).
-   - View on [http://localhost:3000/projects](http://localhost:3000/projects).
-
-4. **Customize Landing Page**:
-   - Pages > Home
-   - Use ACF flexible content for sections (hero, features, pricing).
-
-### Customizing Fields
-
-Edit ACF field groups in `scripts/acf.php`. This PHP file defines field groups programmatically. After changes, restart the containers to sync.
-
-See [ACF Integration Guide](docs/readme.md) for details.
-
-### Adding Custom Post Types
-
-Modify `scripts/register-cpt.php` or add to `custom-post-types.json`.
-
-## Performance Notes
-
-- **SSR/SSG**: Next.js pre-renders pages for fast initial loads and SEO.
-- **Image Optimization**: Automatic resizing and WebP conversion.
-- **GraphQL Efficiency**: Fetch only needed data, reducing payload sizes.
-- **Benchmarks**: Typically 2-3x faster than traditional WordPress themes; low TTFB (<200ms).
-
-For designers: Tailwind ensures accessible, responsive designs out-of-the-box.
-
-## 🔌 API Reference
-
-Content is queried via GraphQL at `http://localhost:8081/graphql`.
-
-### Example Queries
-
-**Get all blog posts**:
+The frontend uses queries like `GET_ALL_POSTS` in `ui/lib/graphql/queries.ts`:
 
 ```graphql
-query GetPosts {
-  posts {
+query GetAllPosts {
+  posts(first: 100, where: { orderby: { field: DATE, order: DESC } }) {
     nodes {
+      id
       title
-      content
       slug
+      excerpt
+      date
+      author {
+        node {
+          name
+        }
+      }
+      categories {
+        nodes {
+          name
+          slug
+        }
+      }
+      tags {
+        nodes {
+          name
+          slug
+        }
+      }
       featuredImage {
         node {
           sourceUrl
+          altText
         }
       }
     }
@@ -220,87 +121,44 @@ query GetPosts {
 }
 ```
 
-**Get projects with ACF**:
+## Developer workflow
 
-```graphql
-query GetProjects {
-  w7nextuiProjects {
-    nodes {
-      title
-      w7nextuiProjectDetails {
-        client
-        technologies
-      }
-    }
-  }
-}
+### Run the full stack
+
+```bash
+docker compose up -d --build
 ```
 
-See [lib/graphql/queries.ts](ui/lib/graphql/queries.ts) for full query definitions.
+### Optional frontend development
 
-## 🧪 Development Workflow
+```bash
+cd ui
+npm install
+npm run dev
+```
 
-- **Frontend**: Edit components in `ui/components/`, pages in `ui/app/`.
-- **Backend**: Modify WordPress via admin or scripts.
-- **Orchestration**: Update `docker-compose.yml` and WordPress scripts for new services.
-- **Testing**: Run `npm test` in `ui/` for frontend tests.
-- **Build**: `npm run build` for production Next.js.
+### Where to edit
 
-## � Deployment
+- Frontend pages: `ui/app/`
+- Components: `ui/components/`
+- GraphQL queries: `ui/lib/graphql/queries.ts`
+- WP bootstrap logic: `scripts/wordpress-init.sh`
+- Custom post types: `scripts/register-cpt.php`
+- ACF configuration: `scripts/acf.php`
 
-### Frontend (Next.js)
+## Deployment guidance
 
-- **Vercel**: Connect GitHub repo, auto-deploys on push. Set `NEXT_PUBLIC_WP_API` env var.
-- **Netlify**: Similar to Vercel, with build command `npm run build`.
-- **Self-Hosted**: Build and serve static files or use Node.js server.
+- Deploy the Next.js frontend to platforms like Vercel, Netlify, or any Node.js host.
+- Keep WordPress containerized for CMS editing, or migrate it to a managed WordPress host that supports WPGraphQL.
+- Separate frontend and backend deployments for better scalability and agency delivery.
 
-### Backend (WordPress)
+## Notes for agencies
 
-- **Azure App Service**: Deploy manually with Docker Compose or dockerized hosting.
-- **AWS/DigitalOcean**: Use Docker Compose for containerized deployment.
-- **WP Engine/Kinsta**: For managed WordPress, migrate content via WP-CLI.
+- Use WordPress for client content editing and preview.
+- Use Next.js for modern, brand-safe frontend presentation.
+- Use Docker Compose for a reproducible local environment.
+- Add new custom post types and ACF fields without changing the frontend rendering model.
 
-_Tip_: Use environment variables for production URLs (e.g., `WORDPRESS_URL=https://yourdomain.com`).
+## License
 
-## �🔧 Troubleshooting
-
-- **WordPress not loading**: Check Docker containers: `docker ps`. Restart containers if needed.
-- **GraphQL errors**: Verify WP-GraphQL plugin is active in WordPress admin. Check CORS settings.
-- **Frontend issues**: Clear Next.js cache: `rm -rf ui/.next`. Reinstall deps: `rm -rf node_modules && npm install`.
-- **Ports conflict**: Change ports in `docker-compose.yml` (e.g., 8081 to 8083).
-- **ACF not syncing**: Check `scripts/acf.php` and restart containers. Ensure ACF Pro is activated. Ensure ACF Pro is activated.
-- **Docker issues**: Ensure Docker Desktop is running. On Windows, check WSL2. Increase RAM allocation in Docker settings.
-- **Build failures**: Verify Node.js version. Run `npm run lint` to check for errors.
-- **Database connection**: Check MySQL logs: `docker logs <mysql-container>`. Reset with `docker volume rm w7nextui_mysql_data`.
-
-For more help, check [GitHub Issues](https://github.com/your-repo/issues) or join our [Discord](https://discord.gg/your-invite).
-
-## 🤝 Contributing
-
-We welcome contributions! Follow these steps:
-
-1. **Fork the repo** and clone locally.
-2. **Create a feature branch**: `git checkout -b feature/your-feature`.
-3. **Make changes**: Follow coding standards (TypeScript, ESLint).
-4. **Test**: Run `npm test` in `ui/`, ensure Docker setup works.
-5. **Commit**: `git commit -m 'Add feature: brief description'`.
-6. **Push and PR**: Push to your fork, open a PR with a clear description.
-
-### Guidelines
-
-- Use TypeScript for new code.
-- Update docs for API changes.
-- Ensure cross-platform compatibility (Windows/macOS/Linux).
-- For UI changes, test responsiveness.
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for detailed guidelines.
-
-## 📄 License
-
-MIT License. See [LICENSE](LICENSE) for details.
-
----
-
-Built with ❤️ for modern web development. Questions? [Open an issue](https://github.com/your-repo/issues) or join our community!
-
-_Star this repo if it helps your projects!_ ⭐
+MIT License. See `LICENSE`.
