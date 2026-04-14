@@ -6,9 +6,9 @@ This document describes how to manage ACF Pro 6.8+ Schema.org JSON-LD configurat
 
 The ACF local JSON field definitions are stored in:
 
-- `aspire/w7nextui.AppHost/acf-json/homepage-sections.json`
-- `aspire/w7nextui.AppHost/acf-json/project-details.json`
-- `aspire/w7nextui.AppHost/acf-json/options.json`
+- `acf-json/homepage-sections.json`
+- `acf-json/project-details.json`
+- `acf-json/options.json`
 
 Each file now includes:
 
@@ -17,7 +17,7 @@ Each file now includes:
 
 ## Adding Custom Post Types and Taxonomies
 
-The platform bootstrap already supports custom post type and taxonomy registration in `aspire/w7nextui.AppHost/scripts/wordpress-init.sh` via `functions.php` injection. The ready-made example registers:
+The platform bootstrap already supports custom post type and taxonomy registration in `scripts/wordpress-init.sh` via `functions.php` injection. The ready-made example registers:
 
 - `w7nextui_project` as custom post type
 - `w7nextui_project_category` as taxonomy
@@ -47,8 +47,8 @@ Then create or update ACF field group location to `post_type == your_cpt` and/or
 
 The init script now supports external configuration from:
 
-- `aspire/w7nextui.AppHost/scripts/custom-post-types.json`
-- `aspire/w7nextui.AppHost/scripts/custom-post-types.sh` (load custom shell logic)
+- `scripts/custom-post-types.json`
+- `scripts/custom-post-types.sh` (load custom shell logic)
 
 For next dev iteration, you can manage post types/taxonomies purely in JSON and avoid embedding registration code directly in `wordpress-init.sh`.
 
@@ -70,7 +70,7 @@ In ACF admin:
 
 1. Edit field group in WP admin.
 2. Save and allow ACF local-json sync into `.acf-json` folder.
-3. Copy resulting JSON to `aspire/w7nextui.AppHost/acf-json/` and commit.
+3. Copy resulting JSON to `acf-json/` and commit.
 4. If needed, manually set `acf_schema` and `schema_property` values to polish mapping.
 
 ## Validate output

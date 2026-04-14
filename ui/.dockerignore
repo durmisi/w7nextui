@@ -1,0 +1,14 @@
+node_modules
+npm-debug.log
+.next
+.pnpm-store
+dist
+build
+.DS_Store
+.vscode
+.git
+.gitignore
+.env
+.env.local
+.env.development
+.env.test

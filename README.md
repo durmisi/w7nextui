@@ -1,11 +1,11 @@
 # w7nextui: Rapid Headless WordPress Development with Next.js
 
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![.NET Aspire](https://img.shields.io/badge/.NET%20Aspire-13.2+-purple.svg)](https://learn.microsoft.com/dotnet/aspire/)
+[![Docker Compose](https://img.shields.io/badge/Docker%20Compose-v2+-blue.svg)](https://docs.docker.com/compose/)
 [![Next.js](https://img.shields.io/badge/Next.js-16.2+-black.svg)](https://nextjs.org/)
 [![WordPress](https://img.shields.io/badge/WordPress-6.6+-blue.svg)](https://wordpress.org/)
 
-A modern, developer-friendly stack for building dynamic websites, portfolios, and blogs. Combine the familiarity of WordPress as a headless CMS with the power of Next.js for blazing-fast, SEO-optimized frontends. Orchestrated by .NET Aspire for seamless local development—get WordPress installed and configured in under a minute!
+A modern, developer-friendly stack for building dynamic websites, portfolios, and blogs. Combine the familiarity of WordPress as a headless CMS with the power of Next.js for blazing-fast, SEO-optimized frontends. Orchestrated by Docker Compose for seamless local development—get WordPress installed and configured in under a minute!
 
 Perfect for developers, agencies, and designers who want to prototype websites quickly without sacrificing performance or scalability.
 
@@ -29,7 +29,7 @@ Perfect for developers, agencies, and designers who want to prototype websites q
 - **Headless WordPress**: Use WordPress for content management via GraphQL API—no theme development needed.
 - **Next.js Frontend**: Server-side rendered React app with TypeScript, Tailwind CSS, and Apollo Client for GraphQL.
 - **Automated Setup**: WordPress installs automatically with WP-CLI, including plugins, custom post types, and ACF fields.
-- **Local Orchestration**: .NET Aspire manages Docker containers for WordPress, MySQL, phpMyAdmin, and Next.js.
+- **Local Orchestration**: Docker Compose manages Docker containers for WordPress, MySQL, phpMyAdmin, and Next.js.
 - **SEO & Performance**: Built-in SEO optimization, image optimization, and fast loading times.
 - **Extensible**: Add custom fields with Advanced Custom Fields (ACF), support for Schema.org JSON-LD.
 - **Agency-Ready**: Ideal for client projects—rapid prototyping, easy content updates, and modern UI.
@@ -41,7 +41,7 @@ Traditional WordPress setups bundle frontend and backend, leading to bloated the
 - **WordPress as CMS**: Familiar editor interface for content creators—no coding required.
 - **Next.js for Frontend**: Modern React framework with SSR/SSG for SEO, fast loading, and scalability.
 - **GraphQL API**: Type-safe, efficient data fetching vs. REST APIs.
-- **.NET Aspire Orchestration**: Simplifies multi-service dev, with health checks and auto-restart.
+- **Docker Compose Orchestration**: Simplifies multi-service development with reproducible containers.
 
 Benefits for agencies: Faster builds, better performance (up to 3x faster load times), easier maintenance, and future-proof scalability. Designers get Tailwind CSS for pixel-perfect, responsive designs.
 
@@ -49,7 +49,7 @@ Benefits for agencies: Faster builds, better performance (up to 3x faster load t
 
 ```mermaid
 graph TD
-    A[.NET Aspire Orchestrator] --> B[Docker Containers]
+    A[Docker Compose Orchestrator] --> B[Docker Containers]
     B --> C[WordPress<br/>Headless CMS<br/>Port 8081]
     B --> D[MySQL<br/>Database<br/>Port 3306]
     B --> E[phpMyAdmin<br/>DB Admin<br/>Port 8082]
@@ -72,12 +72,11 @@ graph TD
 - **WordPress**: Runs in Docker, auto-configured with plugins and custom types.
 - **GraphQL**: Exposes content via WP-GraphQL for type-safe queries.
 - **Next.js**: Fetches data at build time or runtime, renders pages dynamically.
-- **.NET Aspire**: Simplifies multi-service development with health checks and dependencies.
+- **Docker Compose**: Simplifies multi-service development with health checks and dependencies.
 
 ## 📋 Prerequisites
 
-- **.NET SDK**: [Download](https://dotnet.microsoft.com/download) (version 10.0+; Aspire 13.2+ required)
-- **Docker Engine**: [Download](https://www.docker.com/get-started) (running; minimum 4GB RAM, 2 CPUs recommended)
+- **Docker Engine + Compose**: [Download](https://www.docker.com/get-started) (running; minimum 4GB RAM, 2 CPUs recommended)
 - **Node.js**: [Download](https://nodejs.org/) (LTS 18+, tested with 20+)
 - **Package Manager**: npm (comes with Node.js), yarn, or pnpm
 - **OS**: Windows 10+, macOS 10.15+, or Linux (Ubuntu 18.04+)
@@ -95,12 +94,11 @@ Get a full website running in minutes! WordPress installs automatically with all
    cd w7nextui
    ```
 
-2. **Start with .NET Aspire** (recommended):
+2. **Start with Docker Compose**:
 
    ```bash
-   cd aspire
-   dotnet restore
-   dotnet run
+   cp .env.example .env
+   docker compose up -d --build
    ```
 
    - WordPress: [http://localhost:8081](http://localhost:8081) (admin: admin/password)
@@ -114,33 +112,27 @@ _Pro tip_: The entire setup takes ~1 minute on a modern machine thanks to automa
 
 ## 🛠️ Detailed Setup
 
-### Using .NET Aspire (Primary Method)
+### Using Docker Compose (Primary Method)
 
-1. Navigate to the Aspire directory:
+1. Copy the example env file:
 
    ```bash
-   cd aspire
+   cp .env.example .env
    ```
 
-2. Restore dependencies:
+2. Start the development stack:
 
    ```bash
-   dotnet restore
-   ```
-
-3. Run the AppHost:
-
-   ```bash
-   dotnet run
+   docker compose up -d --build
    ```
 
    This launches:
    - MySQL database
    - WordPress with auto-install
-   - phpMyAdmin for DB management
-   - Next.js frontend (if `ui/` exists)
+   - phpMyAdmin for database management
+   - Next.js frontend
 
-4. Access services:
+3. Access services:
    - WordPress Admin: [http://localhost:8081/wp-admin](http://localhost:8081/wp-admin)
    - phpMyAdmin: [http://localhost:8082](http://localhost:8082)
    - Frontend: [http://localhost:3000](http://localhost:3000)
@@ -186,13 +178,13 @@ _Pro tip_: The entire setup takes ~1 minute on a modern machine thanks to automa
 
 ### Customizing Fields
 
-Edit ACF field groups in `aspire/w7nextui.AppHost/scripts/acf.php`. This PHP file defines field groups programmatically. After changes, restart the containers to sync.
+Edit ACF field groups in `scripts/acf.php`. This PHP file defines field groups programmatically. After changes, restart the containers to sync.
 
 See [ACF Integration Guide](docs/readme.md) for details.
 
 ### Adding Custom Post Types
 
-Modify `aspire/w7nextui.AppHost/scripts/register-cpt.php` or add to `custom-post-types.json`.
+Modify `scripts/register-cpt.php` or add to `custom-post-types.json`.
 
 ## Performance Notes
 
@@ -250,7 +242,7 @@ See [lib/graphql/queries.ts](ui/lib/graphql/queries.ts) for full query definitio
 
 - **Frontend**: Edit components in `ui/components/`, pages in `ui/app/`.
 - **Backend**: Modify WordPress via admin or scripts.
-- **Orchestration**: Update `aspire/w7nextui.AppHost/AppHost.cs` for new services.
+- **Orchestration**: Update `docker-compose.yml` and WordPress scripts for new services.
 - **Testing**: Run `npm test` in `ui/` for frontend tests.
 - **Build**: `npm run build` for production Next.js.
 
@@ -264,7 +256,7 @@ See [lib/graphql/queries.ts](ui/lib/graphql/queries.ts) for full query definitio
 
 ### Backend (WordPress)
 
-- **Azure App Service**: Deploy via .NET Aspire or manually with Docker.
+- **Azure App Service**: Deploy manually with Docker Compose or dockerized hosting.
 - **AWS/DigitalOcean**: Use Docker Compose for containerized deployment.
 - **WP Engine/Kinsta**: For managed WordPress, migrate content via WP-CLI.
 
@@ -275,7 +267,7 @@ _Tip_: Use environment variables for production URLs (e.g., `WORDPRESS_URL=https
 - **WordPress not loading**: Check Docker containers: `docker ps`. Restart containers if needed.
 - **GraphQL errors**: Verify WP-GraphQL plugin is active in WordPress admin. Check CORS settings.
 - **Frontend issues**: Clear Next.js cache: `rm -rf ui/.next`. Reinstall deps: `rm -rf node_modules && npm install`.
-- **Ports conflict**: Change ports in `aspire/w7nextui.AppHost/AppHost.cs` (e.g., 8081 to 8083).
+- **Ports conflict**: Change ports in `docker-compose.yml` (e.g., 8081 to 8083).
 - **ACF not syncing**: Check `scripts/acf.php` and restart containers. Ensure ACF Pro is activated. Ensure ACF Pro is activated.
 - **Docker issues**: Ensure Docker Desktop is running. On Windows, check WSL2. Increase RAM allocation in Docker settings.
 - **Build failures**: Verify Node.js version. Run `npm run lint` to check for errors.

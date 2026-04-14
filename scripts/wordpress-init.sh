@@ -4,7 +4,7 @@ set -e
 
 WP_PATH=/var/www/html
 # Store the ready marker inside the persisted wp-content volume so it survives container restarts.
-READY_MARKER="$WP_PATH/wp-content/.aspire-wordpress-ready"
+READY_MARKER="$WP_PATH/wp-content/.w7nextui-wordpress-ready"
 
 # ---------------------------------------------------------------------------
 # Helper: wait_for_file <path> <timeout_seconds> <label>

@@ -1,0 +1,77 @@
+services:
+  mysql:
+    image: mysql:8.1
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-localrootpass}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-wordpress}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-localrootpass}
+    ports:
+      - "${MYSQL_PORT:-3306}:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  wordpress:
+    image: wordpress:beta-7.0-apache
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      WORDPRESS_DB_HOST: mysql:3306
+      WORDPRESS_DB_PASSWORD: ${MYSQL_PASSWORD:-localrootpass}
+      WORDPRESS_DB_USER: ${MYSQL_USER:-root}
+      WORDPRESS_DB_NAME: ${MYSQL_DATABASE:-wordpress}
+      WORDPRESS_URL: ${WORDPRESS_URL:-http://localhost:8081}
+    volumes:
+      - ./scripts:/scripts:ro
+      - wordpress_data:/var/www/html/wp-content
+    ports:
+      - "${WORDPRESS_PORT:-8081}:80"
+    command: ["/bin/bash", "/scripts/wordpress-init.sh"]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:80 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      PMA_HOST: mysql
+      PMA_USER: ${MYSQL_USER:-root}
+      PMA_PASSWORD: ${MYSQL_PASSWORD:-localrootpass}
+    ports:
+      - "${PHPMYADMIN_PORT:-8082}:80"
+    restart: unless-stopped
+
+  nextjs:
+    build:
+      context: ./ui
+      dockerfile: Dockerfile
+    depends_on:
+      wordpress:
+        condition: service_started
+    environment:
+      PORT: ${NEXT_PORT:-3000}
+      WP_GRAPHQL_URL: ${WP_GRAPHQL_URL:-http://wordpress:80/graphql}
+    volumes:
+      - ./ui:/app:delegated
+      - ui_node_modules:/app/node_modules
+    ports:
+      - "${NEXT_PORT:-3000}:3000"
+    command: ["npm", "run", "dev"]
+    restart: unless-stopped
+
+volumes:
+  mysql_data:
+  wordpress_data:
+  ui_node_modules:
